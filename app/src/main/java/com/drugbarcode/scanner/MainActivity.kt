@@ -1,6 +1,7 @@
 package com.drugbarcode.scanner
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Size
@@ -41,6 +42,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -133,6 +135,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val PREFS_NAME = "ttac_scanner_prefs"
+private const val KEY_DISCLAIMER_SEEN = "disclaimer_seen"
+
 @Composable
 fun ContactDialog(onDismiss: () -> Unit) {
     val c = AppTheme.colors
@@ -147,45 +152,95 @@ fun ContactDialog(onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(24.dp)
                 ) {
-                    Text(
-                        text = "تماس با ما",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = c.textPrimary
-                    )
-                    Text(
-                        text = "دکتر صادق اسماعیل زاده",
-                        fontSize = 14.sp,
-                        color = c.textBody
-                    )
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Text(
-                            text = "sadeqismailzadeh@gmail.com",
+                            text = "توجه و سلب مسئولیت",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = c.textPrimary
+                        )
+                        Text(
+                            text = "این برنامه به دلیل از کار افتادن اپلیکیشن رسمی تیتک و نیاز داروخانه‌ها به دریافت قیمت‌های به‌روز داروها ساخته شده است.",
+                            fontSize = 13.sp,
+                            color = c.textBody,
+                            lineHeight = 20.sp
+                        )
+                        Text(
+                            text = "این برنامه غیررسمی است و هیچ‌گونه وابستگی به تیتک (TTAC) و سازمان غذا و دارو ندارد. تمامی نام‌ها، علائم تجاری، تصاویر و اطلاعات نمایش‌داده‌شده متعلق به صاحبان و سامانه تیتک است.",
+                            fontSize = 13.sp,
+                            color = c.textBody,
+                            lineHeight = 20.sp
+                        )
+                        Text(
+                            text = "این برنامه تنها درخواست کاربر را مستقیماً از طریق API عمومی وب‌سایت تیتک نمایش می‌دهد و هیچ دیتابیسی ذخیره یا بازنشر نمی‌کند. مسئولیت استفاده از برنامه و بررسی نهایی اطلاعات بر عهده کاربر است و سازنده هیچ مسئولیتی در قبال خطا، اختلاف قیمت یا اختلال در سرویس ندارد.",
+                            fontSize = 13.sp,
+                            color = c.textBody,
+                            lineHeight = 20.sp
+                        )
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            color = c.border
+                        )
+
+                        Text(
+                            text = "تماس با ما",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = c.textPrimary
+                        )
+                        Text(
+                            text = "دکتر صادق اسماعیل زاده",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = c.accent,
-                            textDecoration = TextDecoration.Underline,
-                            textAlign = TextAlign.Left,
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .clickable {
-                                    runCatching { uriHandler.openUri("mailto:sadeqismailzadeh@gmail.com") }
+                            color = c.textBody
+                        )
+                        Text(
+                            text = "در صورت بروز مشکل یا درخواست حذف، از راه‌های زیر تماس بگیرید:",
+                            fontSize = 13.sp,
+                            color = c.textSecondary,
+                            lineHeight = 20.sp
+                        )
+
+                        ContactLinkItem(
+                            label = "ایمیل:",
+                            text = "sadeqismailzadeh@gmail.com",
+                            onClick = {
+                                runCatching { uriHandler.openUri("mailto:sadeqismailzadeh@gmail.com") }
+                            }
+                        )
+                        ContactLinkItem(
+                            label = "گیت‌هاب:",
+                            text = "https://github.com/sadeqismailzadeh/ttac-scanner",
+                            onClick = {
+                                runCatching {
+                                    uriHandler.openUri("https://github.com/sadeqismailzadeh/ttac-scanner")
                                 }
+                            }
+                        )
+                        ContactLinkItem(
+                            label = "کانال تلگرام:",
+                            text = "t.me/ttac_scanner",
+                            onClick = {
+                                runCatching { uriHandler.openUri("https://t.me/ttac_scanner") }
+                            }
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
                         TextButton(onClick = onDismiss) {
                             Text(
-                                text = "بستن",
+                                text = "متوجه شدم",
                                 color = c.accent,
                                 fontWeight = FontWeight.Bold
                             )
@@ -198,16 +253,57 @@ fun ContactDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
+private fun ContactLinkItem(
+    label: String,
+    text: String,
+    onClick: () -> Unit
+) {
+    val c = AppTheme.colors
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = c.textMuted
+        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                text = text,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = c.accent,
+                textDecoration = TextDecoration.Underline,
+                textAlign = TextAlign.Left,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
+            )
+        }
+    }
+}
+
+@Composable
 fun TtacScannerScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val c = AppTheme.colors
+    val prefs = remember(context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
 
-    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
+    var showInfoDialog by rememberSaveable {
+        mutableStateOf(!prefs.getBoolean(KEY_DISCLAIMER_SEEN, false))
+    }
+    var permissionRequested by rememberSaveable { mutableStateOf(false) }
 
     if (showInfoDialog) {
         ContactDialog(
-            onDismiss = { showInfoDialog = false }
+            onDismiss = {
+                prefs.edit().putBoolean(KEY_DISCLAIMER_SEEN, true).apply()
+                showInfoDialog = false
+            }
         )
     }
 
@@ -224,8 +320,9 @@ fun TtacScannerScreen() {
         hasCameraPermission = granted
     }
 
-    LaunchedEffect(Unit) {
-        if (!hasCameraPermission) {
+    LaunchedEffect(showInfoDialog) {
+        if (!showInfoDialog && !hasCameraPermission && !permissionRequested) {
+            permissionRequested = true
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
