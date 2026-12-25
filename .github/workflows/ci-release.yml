@@ -119,12 +119,13 @@ jobs:
           path: ttac-scanner-*.apk
           retention-days: 7
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release (Draft)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: ttac-scanner-*.apk
           generate_release_notes: true
+          draft: true
 
       - name: Clean up signing files
         if: always()
