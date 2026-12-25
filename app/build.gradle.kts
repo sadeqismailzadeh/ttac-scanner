@@ -87,6 +87,13 @@ android {
     }
 }
 
+// Compress native libraries (e.g. ML Kit's libbarhopper_v3.so) in release APKs.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
