@@ -139,7 +139,10 @@ private const val PREFS_NAME = "ttac_scanner_prefs"
 private const val KEY_DISCLAIMER_SEEN = "disclaimer_seen"
 
 @Composable
-fun ContactDialog(onDismiss: () -> Unit) {
+fun ContactDialog(
+    includeDisclaimer: Boolean,
+    onDismiss: () -> Unit
+) {
     val c = AppTheme.colors
     val uriHandler = LocalUriHandler.current
 
@@ -160,35 +163,37 @@ fun ContactDialog(onDismiss: () -> Unit) {
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "توجه و سلب مسئولیت",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = c.textPrimary
-                        )
-                        Text(
-                            text = "این برنامه به دلیل از کار افتادن اپلیکیشن رسمی تیتک و نیاز داروخانه‌ها به دریافت قیمت‌های به‌روز داروها ساخته شده است.",
-                            fontSize = 13.sp,
-                            color = c.textBody,
-                            lineHeight = 20.sp
-                        )
-                        Text(
-                            text = "این برنامه غیررسمی است و هیچ‌گونه وابستگی به تیتک (TTAC) و سازمان غذا و دارو ندارد. تمامی نام‌ها، علائم تجاری، تصاویر و اطلاعات نمایش‌داده‌شده متعلق به صاحبان و سامانه تیتک است.",
-                            fontSize = 13.sp,
-                            color = c.textBody,
-                            lineHeight = 20.sp
-                        )
-                        Text(
-                            text = "این برنامه تنها درخواست کاربر را مستقیماً از طریق API عمومی وب‌سایت تیتک نمایش می‌دهد و هیچ دیتابیسی ذخیره یا بازنشر نمی‌کند. مسئولیت استفاده از برنامه و بررسی نهایی اطلاعات بر عهده کاربر است و سازنده هیچ مسئولیتی در قبال خطا، اختلاف قیمت یا اختلال در سرویس ندارد.",
-                            fontSize = 13.sp,
-                            color = c.textBody,
-                            lineHeight = 20.sp
-                        )
+                        if (includeDisclaimer) {
+                            Text(
+                                text = "توجه و سلب مسئولیت",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = c.textPrimary
+                            )
+                            Text(
+                                text = "این برنامه به دلیل از کار افتادن اپلیکیشن رسمی تیتک و نیاز داروخانه‌ها به دریافت قیمت‌های به‌روز داروها ساخته شده است.",
+                                fontSize = 13.sp,
+                                color = c.textBody,
+                                lineHeight = 20.sp
+                            )
+                            Text(
+                                text = "این برنامه غیررسمی است و هیچ‌گونه وابستگی به تیتک (TTAC) و سازمان غذا و دارو ندارد. تمامی نام‌ها، علائم تجاری، تصاویر و اطلاعات نمایش‌داده‌شده متعلق به صاحبان و سامانه تیتک است.",
+                                fontSize = 13.sp,
+                                color = c.textBody,
+                                lineHeight = 20.sp
+                            )
+                            Text(
+                                text = "این برنامه تنها درخواست کاربر را مستقیماً از طریق API عمومی وب‌سایت تیتک نمایش می‌دهد و هیچ دیتابیسی ذخیره یا بازنشر نمی‌کند. مسئولیت استفاده از برنامه و بررسی نهایی اطلاعات بر عهده کاربر است و سازنده هیچ مسئولیتی در قبال خطا، اختلاف قیمت یا اختلال در سرویس ندارد.",
+                                fontSize = 13.sp,
+                                color = c.textBody,
+                                lineHeight = 20.sp
+                            )
 
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            color = c.border
-                        )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 4.dp),
+                                color = c.border
+                            )
+                        }
 
                         Text(
                             text = "تماس با ما",
@@ -202,7 +207,7 @@ fun ContactDialog(onDismiss: () -> Unit) {
                             color = c.textBody
                         )
                         Text(
-                            text = "در صورت بروز مشکل یا درخواست حذف، از راه‌های زیر تماس بگیرید:",
+                            text = "برای گزارش خطا یا ارائه پیشنهاد، از راه‌های زیر تماس بگیرید:",
                             fontSize = 13.sp,
                             color = c.textSecondary,
                             lineHeight = 20.sp
@@ -240,7 +245,7 @@ fun ContactDialog(onDismiss: () -> Unit) {
                     ) {
                         TextButton(onClick = onDismiss) {
                             Text(
-                                text = "متوجه شدم",
+                                text = if (includeDisclaimer) "متوجه شدم" else "بستن",
                                 color = c.accent,
                                 fontWeight = FontWeight.Bold
                             )
@@ -293,17 +298,24 @@ fun TtacScannerScreen() {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    var showInfoDialog by rememberSaveable {
+    var showDisclaimerDialog by rememberSaveable {
         mutableStateOf(!prefs.getBoolean(KEY_DISCLAIMER_SEEN, false))
     }
+    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
     var permissionRequested by rememberSaveable { mutableStateOf(false) }
 
-    if (showInfoDialog) {
+    if (showDisclaimerDialog) {
         ContactDialog(
+            includeDisclaimer = true,
             onDismiss = {
                 prefs.edit().putBoolean(KEY_DISCLAIMER_SEEN, true).apply()
-                showInfoDialog = false
+                showDisclaimerDialog = false
             }
+        )
+    } else if (showInfoDialog) {
+        ContactDialog(
+            includeDisclaimer = false,
+            onDismiss = { showInfoDialog = false }
         )
     }
 
@@ -320,8 +332,8 @@ fun TtacScannerScreen() {
         hasCameraPermission = granted
     }
 
-    LaunchedEffect(showInfoDialog) {
-        if (!showInfoDialog && !hasCameraPermission && !permissionRequested) {
+    LaunchedEffect(showDisclaimerDialog) {
+        if (!showDisclaimerDialog && !hasCameraPermission && !permissionRequested) {
             permissionRequested = true
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
