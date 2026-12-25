@@ -10,6 +10,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      test_signed_release:
+        description: "Build & verify signed release APK (uploads as workflow artifact only, no GitHub Release)"
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -36,9 +42,9 @@ jobs:
         run: ./gradlew assembleDebug lintDebug --no-daemon
 
   release:
-    name: Build & Publish Signed Release APK
+    name: Build & Verify Signed Release APK
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.test_signed_release)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,7 +93,7 @@ jobs:
       - name: Build signed release APK
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Prepare release artifact
+      - name: Verify APK signature and prepare artifact
         run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK_PATH" ]; then
@@ -95,9 +101,26 @@ jobs:
             ls -la app/build/outputs/apk/release/ || true
             exit 1
           fi
-          cp "$APK_PATH" "ttac-scanner-${GITHUB_REF_NAME}.apk"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
+          fi
+          TAG_OR_SHA="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG_OR_SHA="test-${GITHUB_SHA::7}"
+          fi
+          cp "$APK_PATH" "ttac-scanner-${TAG_OR_SHA}.apk"
+
+      - name: Upload test APK artifact (no release)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttac-scanner-signed-test-apk
+          path: ttac-scanner-*.apk
+          retention-days: 7
 
       - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: ttac-scanner-*.apk
