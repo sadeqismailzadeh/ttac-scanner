@@ -1,69 +1,75 @@
 <p align="center">
-  <img src="screenshots/icon-512.png" alt="TTAC Drug Barcode Scanner Icon" width="96" />
+  <img src="screenshots/icon-512.png" alt="آیکون اسکنر قیمت دارو (تیتک)" width="96" />
 </p>
 
-# TTAC Drug Barcode Scanner (اسکنر قیمت دارو - تیتک)
+# اسکنر قیمت دارو — تیتک (TTAC Scanner)
 
-An open-source, unofficial Android app for scanning Iranian pharmaceutical **DataMatrix** barcodes (GS1 UID) and looking up official drug information and consumer prices from **TTAC** (`ttac.ir` & `nfi.ttac.ir`).
+این برنامه به دلیل از کار افتادن اپلیکیشن رسمی تیتک و نیاز داروخانه‌ها به دریافت قیمت‌های به‌روز داروها ساخته شده است.
+
+یک اپلیکیشن اندرویدی متن‌باز و غیررسمی برای اسکن بارکد مربعی (**DataMatrix / GS1 UID**) روی بسته‌بندی داروها و استعلام سریع مشخصات و قیمت مصوب مصرف‌کننده از سامانه **تیتک** (`ttac.ir` و `nfi.ttac.ir`).
 
 > [!NOTE]
-> This is the **TTAC-only** open-source edition (`applicationId: com.drugbarcode.scanner.ttac`), allowing side-by-side installation alongside the full app.
+> این مخزن مربوط به نسخه متن‌باز **فقط تیتک (TTAC Only)** با شناسه `com.drugbarcode.scanner.ttac` است و امکان نصب هم‌زمان آن در کنار نسخه کامل وجود دارد.
 
 ---
 
-## Features
+## امکانات
 
-- **Real-time GS1 Barcode Scanning**: Uses CameraX + Google ML Kit to scan DataMatrix, QR, and EAN-13 barcodes, extracting the 16–20 digit TTAC UID (AI `21`).
-- **Manual UID Entry**: Supports entering the 20-digit UID manually (Persian, Arabic, and Latin digits normalized automatically).
-- **Torch Support**: Toggle the camera flashlight when scanning in low light.
-- **Drug Info & Consumer Price**:
-  - Queries `https://ttac.ir/api/Inquiry/InquiryByUid/<UID>` for Persian/English names, manufacturer, distributor, importer, GTIN, IRC, and expiration date.
-  - Automatically queries `https://nfi.ttac.ir/api/detail/<IRC>` for package consumer price (Rial), generic name, generic code, package count, and product image (with fullscreen tap-to-zoom preview).
-- **RTL Persian UI & Dark/Light Theme**: Built with Jetpack Compose and Material 3, adapting to system dark/light mode.
-- **Bundled TTAC TLS Certificate**: Includes `res/raw/ttac_ca.cer` via `network_security_config.xml` so older Android devices can validate `ttac.ir` HTTPS connections reliably.
+- **اسکن آنی بارکد GS1:** اسکن بارکدهای DataMatrix، QR و EAN-13 با CameraX و Google ML Kit و استخراج خودکار UID شانزده تا بیست‌رقمی (AI `21`).
+- **ورود دستی UID:** امکان وارد کردن دستی کد ۲۰ رقمی UID (با پشتیبانی خودکار از ارقام فارسی، عربی و انگلیسی).
+- **چراغ‌قوه دوربین:** روشن و خاموش کردن فلاش برای اسکن در نور کم.
+- **دریافت اطلاعات و قیمت مصوب دارو:**
+  - استعلام مشخصات پایه (نام فارسی و انگلیسی، تولیدکننده، توزیع‌کننده، واردکننده، GTIN، IRC و تاریخ انقضا) از `https://ttac.ir/api/Inquiry/InquiryByUid/<UID>`.
+  - دریافت خودکار قیمت مصرف‌کننده بسته (به ریال)، نام ژنریک، کد ژنریک، تعداد در بسته و تصویر دارو (با قابلیت بزرگ‌نمایی تمام‌صفحه) از `https://nfi.ttac.ir/api/detail/<IRC>`.
+- **رابط کاربری فارسی و تم روشن/تیره:** طراحی‌شده با Jetpack Compose و Material 3 با هماهنگی خودکار با تم سیستم.
+- **گواهی امنیتی داخلی تیتک:** همراه با گواهی `res/raw/ttac_ca.cer` در `network_security_config.xml` برای برقراری بدون خطای ارتباط HTTPS با `ttac.ir` روی نسخه‌های قدیمی‌تر اندروید.
 
-## Screenshots
+## دانلود و نصب
+
+فایل آماده نصب (`.apk` امضاشده) را می‌توانید از بخش [Releases](../../releases) دانلود و روی گوشی اندروید (اندروید ۷ به بالا) نصب کنید.
+
+## تصاویر برنامه
 
 <p align="center">
-  <img src="screenshots/scanner-dark.jpg" alt="Scanner Screen (Dark)" width="250" />
-  <img src="screenshots/result-dark.jpg" alt="Result Screen (Dark)" width="250" />
-  <img src="screenshots/result-light.jpg" alt="Result Screen (Light)" width="250" />
+  <img src="screenshots/scanner-dark.jpg" alt="صفحه اسکنر (تم تیره)" width="250" />
+  <img src="screenshots/result-dark.jpg" alt="نتیجه استعلام (تم تیره)" width="250" />
+  <img src="screenshots/result-light.jpg" alt="نتیجه استعلام (تم روشن)" width="250" />
 </p>
 
-## Building from Source
+## ساخت از سورس‌کد (Build)
 
-### Requirements
-- Android SDK (`compileSdk 35`, `minSdk 24`, `targetSdk 35`)
+### پیش‌نیازها
+- Android SDK (`compileSdk 35`، `minSdk 24`، `targetSdk 35`)
 - JDK 17
 
-### Build Commands
+### دستورات ساخت
 ```bash
-# Debug APK
+# ساخت نسخه دیباگ (Debug APK)
 ./gradlew assembleDebug
 
-# Release APK (unsigned unless keystore.properties is provided)
+# ساخت نسخه انتشار (بدون امضا در صورت نبود keystore.properties)
 ./gradlew assembleRelease
 ```
 
-See [gradle-commands.md](gradle-commands.md) for more commands.
+برای مشاهده سایر دستورات گرادل، فایل [gradle-commands.md](gradle-commands.md) را ببینید.
 
-*(To sign release builds locally, create a gitignored `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.)*
+*(برای امضای محلی نسخه انتشار، فایل `keystore.properties` را در ریشه پروژه با کلیدهای `storeFile`، `storePassword`، `keyAlias` و `keyPassword` ایجاد کنید؛ این فایل در `.gitignore` قرار دارد.)*
 
-## API Documentation
+## مستندات API
 
-Sample JSON payloads from `ttac.ir` and `nfi.ttac.ir` are documented in [raw/TTAC.md](raw/TTAC.md).
+نمونه پاسخ‌های JSON دریافتی از `ttac.ir` و `nfi.ttac.ir` در فایل [raw/TTAC.md](raw/TTAC.md) مستند شده است.
 
-## Disclaimer
+## توجه و سلب مسئولیت
 
-This application is **unofficial** and has no affiliation with **TTAC (سامانه تیتک)** or the **Iran Food and Drug Administration (سازمان غذا و دارو)**. All names, trademarks, images, and drug data belong to their respective owners and the TTAC system.
+این برنامه **غیررسمی** است و هیچ‌گونه وابستگی به **تیتک (TTAC)** و **سازمان غذا و دارو** ندارد. تمامی نام‌ها، علائم تجاری، تصاویر و اطلاعات نمایش‌داده‌شده متعلق به صاحبان و سامانه تیتک است.
 
-The app forwards user-initiated requests directly to public TTAC web endpoints and does not store, cache, or redistribute any database. Users are responsible for verifying displayed information; the author assumes no responsibility for pricing discrepancies, errors, or service interruptions.
+این برنامه تنها درخواست کاربر را مستقیماً از طریق API عمومی وب‌سایت تیتک نمایش می‌دهد و هیچ دیتابیسی ذخیره یا بازنشر نمی‌کند. مسئولیت استفاده از برنامه و بررسی نهایی اطلاعات بر عهده کاربر است و سازنده هیچ مسئولیتی در قبال خطا، اختلاف قیمت یا اختلال در سرویس ندارد.
 
-## Contact
+## تماس با ما
 
-- **Author:** Dr. Sadeq Ismailzadeh (دکتر صادق اسماعیل زاده)
-- **Email:** [sadeqismailzadeh@gmail.com](mailto:sadeqismailzadeh@gmail.com)
+- **سازنده:** دکتر صادق اسماعیل زاده
+- **ایمیل:** [sadeqismailzadeh@gmail.com](mailto:sadeqismailzadeh@gmail.com)
 
-## License
+## مجوز انتشار (License)
 
-This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file for details.
+این پروژه تحت مجوز **GNU General Public License v3.0 (GPL-3.0)** منتشر شده است — برای جزئیات بیشتر فایل [LICENSE](LICENSE) را مطالعه کنید.
